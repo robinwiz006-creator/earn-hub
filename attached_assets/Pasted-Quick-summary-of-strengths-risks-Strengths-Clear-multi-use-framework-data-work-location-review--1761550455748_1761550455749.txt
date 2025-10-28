@@ -1,0 +1,70 @@
+Quick summary of strengths & risks
+
+Strengths
+
+Clear multi-use framework (data/work/location/review) that benefits from a shared user account + reward pool.
+
+Validator reputation and batching are sensible for scaling verification cost.
+
+Governance-ready (DAO proposals) gives upgradeability and decentralised control.
+
+Main risks / gaps to address
+
+On-chain storage costs and account growth: storing activity details on-chain will blow up rent; prefer hashes + off-chain storage.
+
+Sybil / fraud risk for low-friction activities (reviews, location, microtasks).
+
+Privacy concerns for data-to-earn: raw user data must not be exposed on-chain.
+
+Validator incentives not fully defined (who pays for verifiers? staking?).
+
+Reward economic model not concrete (needs curve parameters, caps, anti-grief controls).
+
+Batch verification and dispute resolution flow needs more precision (SLAs, time windows, challenge windows).
+
+Architecture improvements (actionable)
+1) On-chain / off-chain separation (must)
+
+On-chain: store minimal state: PDAs for UserAccount, RewardPool, ActivityHash (only hashes/metadata), validator registry, reputation numbers, reward-curve params, governance proposals, and merkle roots for batches.
+
+Off-chain: store full activity payloads (photos, survey answers, telemetry) in encrypted IPFS/Arweave or a storage gateway. Only the content hash (and optionally encrypted key) goes on-chain.
+
+Proofs: validators submit a signed attestation or Merkle-proof that a set of activities (by hash) were validated. The program verifies signatures and Merkle roots.
+
+2) Batching and proofs
+
+Users submit many activities locally. A relayer/aggregator bundles and publishes a Merkle root and a small proof to the on-chain ActivityBatch PDA. Validators sign that Merkle root as verified.
+
+Use Merkle trees so you don’t need to store each activity on-chain, only the root and a bitmap of verified indices (or separate claim-by-index proofs when claiming rewards).
+
+3) Validator model & incentives
+
+Stake-based validators: validators must bond tokens (stake) to participate. Misbehavior => slashing.
+
+Reputation score updated on-chain when validator signs correct/incorrect verifications.
+
+Payment: rewards for verification paid from a small validator fee taken from each reward claim (e.g., 1-3% per claim). Alternatively, governance can allocate a validator budget.
+
+Challenge/appeal: allow other validators (or a committee) to challenge a verification within a challenge window; if challenge succeeds, slashing & rewards reallocated.
+
+4) Sybil & low-quality mitigation
+
+Reputation-weighted rewards: new accounts see lower multipliers; multipliers grow as account completes K good-verified activities.
+
+KYC / delegated reputation: for high-value tasks, require off-chain KYC or links to social/web2 proofs.
+
+Work quality scoring: validators include quality score; reward uses the quality multiplier.
+
+Rate limits & staking locks: cap per-account claims per day and require small stake lock for high-value claims.
+
+5) Privacy & data-to-earn
+
+On-device anonymization: apply differential privacy or local aggregation before upload.
+
+Encrypt payloads and reveal decryption keys only to paying buyers after matching policy.
+
+Audit logs: store consent metadata on-chain (timestamp, schema hash, consent flag) so claims are auditable.
+
+6) Reward curve & tokenomics (concrete)
+
+Use a curve that lowers rewards as supply of claimed rewards increases or as the number of claims for a task rises:

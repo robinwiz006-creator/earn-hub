@@ -1,0 +1,167 @@
+{
+  "version": "0.1.0",
+  "name": "x_to_earn",
+  "instructions": [
+    {
+      "name": "initializeUser",
+      "accounts": [
+        { "name": "userAccount", "isMut": true, "isSigner": false },
+        { "name": "authority", "isMut": true, "isSigner": true },
+        { "name": "systemProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": []
+    },
+    {
+      "name": "createQuest",
+      "accounts": [
+        { "name": "quest", "isMut": true, "isSigner": false },
+        { "name": "authority", "isMut": true, "isSigner": true },
+        { "name": "systemProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "category", "type": { "defined": "QuestCategory" } },
+        { "name": "rewardAmount", "type": "u64" },
+        { "name": "difficulty", "type": "u8" },
+        { "name": "title", "type": "string" },
+        { "name": "description", "type": "string" },
+        { "name": "ipfsHash", "type": "string" }
+      ]
+    },
+    {
+      "name": "submitActivity",
+      "accounts": [
+        { "name": "activity", "isMut": true, "isSigner": false },
+        { "name": "userAccount", "isMut": true, "isSigner": false },
+        { "name": "quest", "isMut": true, "isSigner": false },
+        { "name": "user", "isMut": true, "isSigner": true },
+        { "name": "systemProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": [
+        { "name": "activityHash", "type": "string" },
+        { "name": "questId", "type": "publicKey" }
+      ]
+    },
+    {
+      "name": "validateActivity",
+      "accounts": [
+        { "name": "activity", "isMut": true, "isSigner": false },
+        { "name": "userAccount", "isMut": true, "isSigner": false },
+        { "name": "validator", "isMut": false, "isSigner": true }
+      ],
+      "args": [
+        { "name": "qualityScore", "type": "u8" },
+        { "name": "approved", "type": "bool" }
+      ]
+    },
+    {
+      "name": "claimRewards",
+      "accounts": [
+        { "name": "activity", "isMut": true, "isSigner": false },
+        { "name": "userAccount", "isMut": true, "isSigner": false },
+        { "name": "quest", "isMut": false, "isSigner": false },
+        { "name": "rewardPool", "isMut": true, "isSigner": false },
+        { "name": "userTokenAccount", "isMut": true, "isSigner": false },
+        { "name": "rewardAuthority", "isMut": false, "isSigner": false },
+        { "name": "user", "isMut": false, "isSigner": true },
+        { "name": "tokenProgram", "isMut": false, "isSigner": false }
+      ],
+      "args": []
+    },
+    {
+      "name": "toggleQuest",
+      "accounts": [
+        { "name": "quest", "isMut": true, "isSigner": false },
+        { "name": "authority", "isMut": false, "isSigner": true }
+      ],
+      "args": [
+        { "name": "isActive", "type": "bool" }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "UserAccount",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "authority", "type": "publicKey" },
+          { "name": "totalActivities", "type": "u32" },
+          { "name": "reputationScore", "type": "u32" },
+          { "name": "qualityAverage", "type": "u8" },
+          { "name": "multiplier", "type": "u16" },
+          { "name": "totalEarned", "type": "u64" },
+          { "name": "lastClaimTime", "type": "i64" }
+        ]
+      }
+    },
+    {
+      "name": "Quest",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "authority", "type": "publicKey" },
+          { "name": "category", "type": { "defined": "QuestCategory" } },
+          { "name": "rewardAmount", "type": "u64" },
+          { "name": "difficulty", "type": "u8" },
+          { "name": "title", "type": "string" },
+          { "name": "description", "type": "string" },
+          { "name": "ipfsHash", "type": "string" },
+          { "name": "totalCompletions", "type": "u64" },
+          { "name": "isActive", "type": "bool" },
+          { "name": "createdAt", "type": "i64" }
+        ]
+      }
+    },
+    {
+      "name": "Activity",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          { "name": "user", "type": "publicKey" },
+          { "name": "quest", "type": "publicKey" },
+          { "name": "activityHash", "type": "string" },
+          { "name": "submittedAt", "type": "i64" },
+          { "name": "validatedAt", "type": { "option": "i64" } },
+          { "name": "validator", "type": { "option": "publicKey" } },
+          { "name": "status", "type": { "defined": "ActivityStatus" } },
+          { "name": "qualityScore", "type": "u8" },
+          { "name": "rewardClaimed", "type": "bool" }
+        ]
+      }
+    }
+  ],
+  "types": [
+    {
+      "name": "QuestCategory",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          { "name": "Review" },
+          { "name": "Survey" },
+          { "name": "Task" },
+          { "name": "Data" },
+          { "name": "Location" }
+        ]
+      }
+    },
+    {
+      "name": "ActivityStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          { "name": "Pending" },
+          { "name": "Validating" },
+          { "name": "Verified" },
+          { "name": "Rejected" }
+        ]
+      }
+    }
+  ],
+  "errors": [
+    { "code": 6000, "name": "InvalidDifficulty", "msg": "Invalid difficulty level. Must be between 1-10." },
+    { "code": 6001, "name": "QuestInactive", "msg": "Quest is not active." },
+    { "code": 6002, "name": "InvalidQualityScore", "msg": "Invalid quality score. Must be between 0-100." },
+    { "code": 6003, "name": "ActivityNotVerified", "msg": "Activity has not been verified yet." },
+    { "code": 6004, "name": "RewardAlreadyClaimed", "msg": "Reward has already been claimed for this activity." }
+  ]
+}
